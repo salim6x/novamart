@@ -1,0 +1,13 @@
+import { Navigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
+import Loader from "./Loader";
+
+const AdminRoute = ({ children }) => {
+  const { user, loading, isAdmin } = useAuth();
+
+  if (loading) return <Loader full />;
+  if (!user || !isAdmin) return <Navigate to="/login" replace />;
+  return children;
+};
+
+export default AdminRoute;
