@@ -1,11 +1,15 @@
+javascript
 import axios from "axios";
 
+// In development, Vite proxies "/api" to localhost:5000 (see vite.config.js).
+// In production (Vercel), set VITE_API_URL to your deployed backend's /api URL.
+const API_BASE_URL = import.meta.env.VITE_API_URL || "/api";
+
 const api = axios.create({
-  baseURL: "/api",
-  withCredentials: true, // send the refreshToken cookie
+  baseURL: API_BASE_URL,
+  withCredentials: true,
 });
 
-// Attach the in-memory access token to every request
 let accessToken = null;
 export const setAccessToken = (token) => {
   accessToken = token;
@@ -18,7 +22,6 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
-// If a request fails with 401, try refreshing the access token once, then retry
 let isRefreshing = false;
 let queue = [];
 
@@ -46,7 +49,7 @@ api.interceptors.response.use(
       isRefreshing = true;
 
       try {
-        const { data } = await axios.post("/api/auth/refresh", {}, { withCredentials: true });
+        const { data } = await axios.post(`${API_BASE_URL}/auth/refresh`, {}, { withCredentials: true });
         setAccessToken(data.accessToken);
         processQueue(null, data.accessToken);
         originalRequest.headers.Authorization = `Bearer ${data.accessToken}`;
