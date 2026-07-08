@@ -1,4 +1,3 @@
-javascript
 import axios from "axios";
 
 // In development, Vite proxies "/api" to localhost:5000 (see vite.config.js).
